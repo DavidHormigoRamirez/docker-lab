@@ -1,0 +1,26 @@
+services:
+  writer:
+    image: ubuntu:noble
+    volumes:
+      - logs:/app/logs
+    command: >
+      bash -c "while true; do
+        echo \"[$(date '+%Y-%m-%d %H:%M:%S')]\" >> /app/logs/timestamps.log;
+        sleep 30;
+      done"
+
+  reader:
+    image: ubuntu:noble
+    volumes:
+      - logs:/app/logs:ro
+    command: >
+      bash -c "until [ -f /app/logs/timestamps.log ]; do
+        echo 'Esperando log...';
+        sleep 2;
+      done;
+      tail -f /app/logs/timestamps.log"
+    depends_on:
+      - writer
+
+volumes:
+  logs:
